@@ -17,7 +17,7 @@ import { Button, ErrorMessage, TextField, TextLink } from "@/components";
 import { aliases, colors, space, type } from "@/theme/tokens";
 
 export default function CompleteProfile() {
-  const { session, refreshProfileStatus } = useAuth();
+  const { session, refreshAccess } = useAuth();
   const [username, setUsername] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [usernameError, setUsernameError] = useState("");
@@ -80,7 +80,7 @@ export default function CompleteProfile() {
       return;
     }
 
-    await refreshProfileStatus();
+    await refreshAccess();
     setLoading(false);
   }
 

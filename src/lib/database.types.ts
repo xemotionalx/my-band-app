@@ -10,43 +10,10 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "14.18"
   }
-  public: {
+  band: {
     Tables: {
-      admins: {
-        Row: {
-          created_at: string
-          user_id: string
-        }
-        Insert: {
-          created_at?: string
-          user_id: string
-        }
-        Update: {
-          created_at?: string
-          user_id?: string
-        }
-        Relationships: []
-      }
-      approved_emails: {
-        Row: {
-          added_by: string | null
-          created_at: string
-          email: string
-        }
-        Insert: {
-          added_by?: string | null
-          created_at?: string
-          email: string
-        }
-        Update: {
-          added_by?: string | null
-          created_at?: string
-          email?: string
-        }
-        Relationships: []
-      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -82,20 +49,177 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      hook_before_user_created: { Args: { event: Json }; Returns: Json }
-      is_admin: { Args: never; Returns: boolean }
       is_username_available: { Args: { name: string }; Returns: boolean }
-      list_approved_emails: {
-        Args: never
-        Returns: {
-          created_at: string
-          email: string
-          has_account: boolean
-        }[]
-      }
     }
     Enums: {
       [_ in never]: never
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
+  public: {
+    Tables: {
+      app_members: {
+        Row: {
+          app: string
+          role: string
+          user_id: string
+        }
+        Insert: {
+          app: string
+          role?: string
+          user_id: string
+        }
+        Update: {
+          app?: string
+          role?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      tags: {
+        Row: {
+          color: string
+          created_at: string
+          id: string
+          name: string
+          user_id: string
+        }
+        Insert: {
+          color: string
+          created_at?: string
+          id?: string
+          name: string
+          user_id?: string
+        }
+        Update: {
+          color?: string
+          created_at?: string
+          id?: string
+          name?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      task_tags: {
+        Row: {
+          tag_id: string
+          task_id: string
+        }
+        Insert: {
+          tag_id: string
+          task_id: string
+        }
+        Update: {
+          tag_id?: string
+          task_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "task_tags_tag_id_fkey"
+            columns: ["tag_id"]
+            isOneToOne: false
+            referencedRelation: "tags"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "task_tags_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "tasks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tasks: {
+        Row: {
+          created_at: string
+          date: string | null
+          done: boolean
+          emoji: string
+          end_date: string | null
+          end_time: string | null
+          id: string
+          scheduled_status:
+            | Database["public"]["Enums"]["scheduled_status"]
+            | null
+          start_time: string | null
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          date?: string | null
+          done?: boolean
+          emoji: string
+          end_date?: string | null
+          end_time?: string | null
+          id?: string
+          scheduled_status?:
+            | Database["public"]["Enums"]["scheduled_status"]
+            | null
+          start_time?: string | null
+          title: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          date?: string | null
+          done?: boolean
+          emoji?: string
+          end_date?: string | null
+          end_time?: string | null
+          id?: string
+          scheduled_status?:
+            | Database["public"]["Enums"]["scheduled_status"]
+            | null
+          start_time?: string | null
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_settings: {
+        Row: {
+          theme: Database["public"]["Enums"]["theme_preference"]
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          theme?: Database["public"]["Enums"]["theme_preference"]
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          theme?: Database["public"]["Enums"]["theme_preference"]
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      [_ in never]: never
+    }
+    Enums: {
+      scheduled_status:
+        | "backlog"
+        | "this_month"
+        | "monday"
+        | "tuesday"
+        | "wednesday"
+        | "thursday"
+        | "friday"
+        | "saturday"
+        | "sunday"
+      theme_preference: "system" | "light" | "dark"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -221,7 +345,23 @@ export type CompositeTypes<
     : never
 
 export const Constants = {
-  public: {
+  band: {
     Enums: {},
+  },
+  public: {
+    Enums: {
+      scheduled_status: [
+        "backlog",
+        "this_month",
+        "monday",
+        "tuesday",
+        "wednesday",
+        "thursday",
+        "friday",
+        "saturday",
+        "sunday",
+      ],
+      theme_preference: ["system", "light", "dark"],
+    },
   },
 } as const

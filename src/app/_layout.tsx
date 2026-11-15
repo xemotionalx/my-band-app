@@ -5,9 +5,9 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { AuthProvider, useAuth } from "@/providers/AuthProvider";
 
 function RootNavigator() {
-  const { session, isLoading, isProfileComplete } = useAuth();
+  const { session, isLoading, access } = useAuth();
 
-  if (isLoading || (session && isProfileComplete === null)) {
+  if (isLoading || (session && access === null)) {
     return (
       <View style={styles.container}>
         <ActivityIndicator />
@@ -20,10 +20,20 @@ function RootNavigator() {
       <Stack.Protected guard={!session}>
         <Stack.Screen name="(auth)" />
       </Stack.Protected>
-      <Stack.Protected guard={!!session && isProfileComplete === false}>
+      <Stack.Protected
+        guard={
+          !!session &&
+          (access === "no-membership" ||
+            access === "no-profile" ||
+            access === "error")
+        }
+      >
+        <Stack.Screen name="no-access" />
+      </Stack.Protected>
+      <Stack.Protected guard={!!session && access === "profile-incomplete"}>
         <Stack.Screen name="complete-profile" />
       </Stack.Protected>
-      <Stack.Protected guard={!!session && isProfileComplete === true}>
+      <Stack.Protected guard={!!session && access === "ready"}>
         <Stack.Screen name="(tabs)" />
       </Stack.Protected>
     </Stack>

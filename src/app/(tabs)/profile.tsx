@@ -24,7 +24,7 @@ export default function Profile() {
       .from("profiles")
       .select("display_name, username")
       .eq("id", session.user.id)
-      .single()
+      .maybeSingle()
       .then(({ data }) => {
         if (isMounted) {
           setProfile(data ?? null);

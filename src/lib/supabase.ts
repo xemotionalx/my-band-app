@@ -16,10 +16,12 @@ if (!supabaseUrl || !supabasePublishableKey) {
   );
 }
 
-export const supabase = createClient<Database>(
+export const supabase = createClient<Database, "band">(
   supabaseUrl,
   supabasePublishableKey,
   {
+    // This app's tables live in the `band` schema of the shared LIFE project.
+    db: { schema: "band" },
     auth: {
       storage: AsyncStorage,
       autoRefreshToken: true,

@@ -1,5 +1,4 @@
 import { StatusBar } from "expo-status-bar";
-import { router } from "expo-router";
 import { useState } from "react";
 import {
   KeyboardAvoidingView,
@@ -11,29 +10,38 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { supabase } from "@/lib/supabase";
 import { Button, ErrorMessage, Icon, TextField, TextLink } from "@/components";
+import { sendMagicLink } from "@/lib/auth";
+import { isValidEmail } from "@/lib/validation";
+import { useAuth } from "@/providers/AuthProvider";
 import { aliases, colors, space, type } from "@/theme/tokens";
 
 export default function SignIn() {
+  const { linkError } = useAuth();
   const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [sent, setSent] = useState(false);
 
   async function handleSubmit() {
     setError("");
+    if (!isValidEmail(email)) {
+      setError("Enter a valid email address");
+      return;
+    }
+
     setLoading(true);
-    const { error: signInError } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
+    const sendError = await sendMagicLink(email);
     setLoading(false);
 
-    if (!signInError) return;
-
-    setError(signInError.message);
+    if (sendError) {
+      setError(sendError);
+      return;
+    }
+    setSent(true);
   }
+
+  const shownError = error || linkError;
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -50,54 +58,49 @@ export default function SignIn() {
             <View style={styles.top}>
               <Icon name="moon" size={64} strokeWidth={2.5} />
             </View>
-            <View style={styles.header}>
-              <Text style={styles.heading}>Welcome back</Text>
-              <Text style={styles.subtitle}>Sign back in to My Band App.</Text>
-            </View>
-            <View style={styles.fields}>
-              <TextField
-                label="Email"
-                value={email}
-                onChangeText={setEmail}
-                keyboardType="email-address"
-                autoCapitalize="none"
-                autoComplete="email"
-                placeholder="you@example.com"
-              />
-              <View>
-                <TextField
-                  label="Password"
-                  value={password}
-                  onChangeText={setPassword}
-                  secureTextEntry
-                  autoCapitalize="none"
-                  autoComplete="password"
-                  placeholder="Your password"
-                />
-                <View style={styles.forgotRow}>
-                  <TextLink onPress={() => router.push("/forgot-password")}>
-                    Forgot password?
-                  </TextLink>
-                </View>
+            {sent ? (
+              <View style={styles.header}>
+                <Text style={styles.heading}>Check your email</Text>
+                <Text style={styles.subtitle}>
+                  We sent a sign-in link to {email.trim()}. Open it on this
+                  device to continue.
+                </Text>
               </View>
-            </View>
-            {error ? (
+            ) : (
+              <>
+                <View style={styles.header}>
+                  <Text style={styles.heading}>Welcome back</Text>
+                  <Text style={styles.subtitle}>
+                    Enter your email and we&apos;ll send you a sign-in link.
+                  </Text>
+                </View>
+                <TextField
+                  label="Email"
+                  value={email}
+                  onChangeText={setEmail}
+                  keyboardType="email-address"
+                  autoCapitalize="none"
+                  autoComplete="email"
+                  placeholder="you@example.com"
+                />
+              </>
+            )}
+            {shownError ? (
               <View style={styles.errorContainer}>
-                <ErrorMessage message={error} />
+                <ErrorMessage message={shownError} />
               </View>
             ) : null}
           </View>
           <View style={styles.actions}>
-            <Button onPress={handleSubmit} disabled={loading} block>
-              Sign in
-            </Button>
-            <Button
-              variant="outline"
-              onPress={() => router.push("/sign-up")}
-              block
-            >
-              Create an account
-            </Button>
+            {sent ? (
+              <TextLink onPress={() => setSent(false)}>
+                Use a different email
+              </TextLink>
+            ) : (
+              <Button onPress={handleSubmit} disabled={loading} block>
+                Send sign-in link
+              </Button>
+            )}
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -128,13 +131,6 @@ const styles = StyleSheet.create({
     fontWeight: type.body.fontWeight,
     color: colors.mist,
   },
-  fields: { gap: space.space5 },
-  forgotRow: {
-    alignItems: "flex-end",
-    marginTop: space.space2,
-  },
-  errorContainer: {
-    marginTop: space.space5,
-  },
-  actions: { gap: space.space4, marginTop: space.space8 },
+  errorContainer: { marginTop: space.space5 },
+  actions: { gap: space.space4, marginTop: space.space8, alignItems: "center" },
 });

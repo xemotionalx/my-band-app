@@ -18,12 +18,12 @@ const messages = {
   },
   error: {
     heading: "Something went wrong",
-    body: "We couldn't check your access. Check your connection and try again.",
+    body: "We couldn't check your access. Try again, and if it keeps happening, share the details below with the admin.",
   },
 } as const;
 
 export default function NoAccess() {
-  const { access, refreshAccess } = useAuth();
+  const { access, accessError, refreshAccess } = useAuth();
   const message =
     messages[
       access === "no-membership" || access === "no-profile" ? access : "error"
@@ -36,6 +36,11 @@ export default function NoAccess() {
         <View style={styles.header}>
           <Text style={styles.heading}>{message.heading}</Text>
           <Text style={styles.body}>{message.body}</Text>
+          {access === "error" && accessError ? (
+            <Text selectable style={styles.detail}>
+              {accessError}
+            </Text>
+          ) : null}
         </View>
         <View style={styles.actions}>
           <Button block onPress={refreshAccess}>
@@ -68,6 +73,12 @@ const styles = StyleSheet.create({
     lineHeight: type.body.lineHeight,
     fontWeight: type.body.fontWeight,
     color: colors.mist,
+  },
+  detail: {
+    fontSize: type.body.fontSize,
+    lineHeight: type.body.lineHeight,
+    color: colors.mist,
+    opacity: 0.7,
   },
   actions: { gap: space.space4, alignItems: "center" },
 });
